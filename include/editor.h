@@ -17,13 +17,13 @@
 #define EDIT_BUF_ADDR   0x36E0
 #define EDIT_BUF       EDIT_BUF_ADDR
 extern unsigned char edit_buf[EDIT_BUF_SIZE];
-#define STATE_ADDR      0x0660
-#define LINE_IDX_ADDR   0x06C8        /* 128 bytes - 64 entradas de uint16_t */
+#define STATE_ADDR      0x4000
+#define LINE_IDX_ADDR   0x4068        /* 128 bytes - 64 entradas de uint16_t */
 #define LINE_IDX_MAX    64
-#define SCRATCH_ADDR    0x06C0        /* 56 bytes - temporal para MFS */
-#define YANK_BUF_ADDR   0x0748        /* 64 bytes */
-#define TEMP_LINE_ADDR  0x0788        /* 64 bytes */
-#define STACK_AREA      0x07C8
+#define SCRATCH_ADDR    0x4060        /* 56 bytes - temporal para MFS */
+#define YANK_BUF_ADDR   0x40E8        /* 64 bytes */
+#define TEMP_LINE_ADDR  0x4128        /* 64 bytes */
+#define STACK_AREA      0x4168
 
 #define MODE_NORMAL     0
 #define MODE_INSERT     1
@@ -69,21 +69,23 @@ typedef struct {
 
 /* Macros absolutas para campos criticos.
 
-   MAPA DE $0660-$07FF (64 bytes de LINE_IDX x 2 = 128 bytes, ojo):
-     $0660-$06A7  editor_state_t (72 B)
-     $06A8-$06BF  libre
-     $06C0-$06C7  SCRATCH (temporal MFS)
-     $06C8-$0747  LINE_IDX (64 x uint16 = 128 B, idx[63] = $0746)
-     $0748-$0787  YANK
-     $0788-$07C7  TEMP_LINE
-     $07C8-$07FF  pila
-   Las macros viven en $06A8-$06B7, FUERA del struct y del indice. Antes
-   estaban en $06D0, que es idx[4]/idx[5]: buf_rebuild_lines escribia
-   idx[5]=$FFFF y borraba STATE_SECTOR_VALID. */
-#define STATE_EDIT_SIZE      (*(volatile uint16_t*)0x06A8)
-#define STATE_SECTOR_VALID   (*(volatile uint16_t*)0x06AA)
-#define STATE_SECTOR_START   (*(volatile uint16_t*)0x06AC)
-#define STATE_FILE_SIZE      (*(volatile uint16_t*)0x06AE)
+   MAPA DE $4000-$419F (64 bytes de LINE_IDX x 2 = 128 bytes, ojo).
+   Requiere el monitor v2.9.0 o posterior con 32 KB de RAM: hasta la v2.8.0
+   estaba en $0660-$07FF, que ahora es el stack del monitor.
+     $4000-$4047  editor_state_t (72 B)
+     $4048-$405F  libre
+     $4060-$4067  SCRATCH (temporal MFS)
+     $4068-$40E7  LINE_IDX (64 x uint16 = 128 B, idx[63] = $40E6)
+     $40E8-$4127  YANK
+     $4128-$4167  TEMP_LINE
+     $4168-$419F  (antes pila; libre)
+   Las macros viven en $4048-$4057, FUERA del struct y del indice. Antes
+   estaban en idx[4]/idx[5]: buf_rebuild_lines escribia idx[5]=$FFFF y
+   borraba STATE_SECTOR_VALID. */
+#define STATE_EDIT_SIZE      (*(volatile uint16_t*)0x4048)
+#define STATE_SECTOR_VALID   (*(volatile uint16_t*)0x404A)
+#define STATE_SECTOR_START   (*(volatile uint16_t*)0x404C)
+#define STATE_FILE_SIZE      (*(volatile uint16_t*)0x404E)
 extern char g_filename[12];
 #define STATE_FILENAME       g_filename
 

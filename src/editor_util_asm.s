@@ -6,7 +6,7 @@
 
 ROM_SD_INIT   = $BF00
 ROM_MFS_MOUNT = $BF03
-STATE_ADDR    = $0660
+STATE_ADDR    = $4000
 
 .segment "RODATA"
 str_normal:  .byte "NORMAL",0

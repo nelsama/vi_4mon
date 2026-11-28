@@ -37,7 +37,7 @@ _init:
     ; Inicializar BSS a ceros
     jsr zerobss
 
-    ; Inicializar las variables absolutas del editor ($0660-$06D7)
+    ; Inicializar las variables absolutas del editor ($4000-$4077)
     jsr zerodata
 
     ; Inicializar SD y montar MicroFS
@@ -88,22 +88,21 @@ zerobss:
     rts
 
 ; ============================================================================
-; zerodata - Pone a cero las variables absolutas del editor ($0660-$06D7)
+; zerodata - Pone a cero las variables absolutas del editor ($4000-$4077)
 ; ============================================================================
 ; El BSS de C no las cubre: el estado del editor y los contadores de tamano
 ; son macros a direcciones fijas. Sin esto, STATE_SECTOR_VALID arranca en
 ; $FFFF (la RAM viene con FF tras la carga) y todas las ediciones usan
 ; indices absurdos.
 ; ============================================================================
-M_STATE_LO = $60
-M_STATE_HI = $06
-M_STATE_LEN = $78          ; $0660-$06D7
+M_STATE     = $4000
+M_STATE_LEN = $78          ; $4000-$4077
 
 zerodata:
     ldx #0
     lda #0
 @clr:
-    sta M_STATE_LO,x
+    sta M_STATE,x           ; absoluto (antes "sta $60,x" escribia en ZP)
     inx
     cpx #M_STATE_LEN
     bne @clr
